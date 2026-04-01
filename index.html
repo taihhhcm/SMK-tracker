@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMK Flow — DMSpro</title>
+<style>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--bg2:#ffffff;--bg3:#eceae4;--bg4:#e4e2db;
+  --border:#dddbd4;--border2:#ccc9c0;
+  --text:#1a1916;--text2:#5a5850;--text3:#9a9890;
+  --accent:#2563eb;--accent-bg:#eff6ff;--accent-border:#bfdbfe;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-border:#bbf7d0;
+  --amber:#b45309;--amber-bg:#fffbeb;--amber-border:#fde68a;
+  --red:#dc2626;--red-bg:#fef2f2;--red-border:#fecaca;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;--purple-border:#ddd6fe;
+  --teal:#0d9488;--teal-bg:#f0fdfa;--teal-border:#99f6e4;
+  --coral:#c2410c;--coral-bg:#fff7ed;--coral-border:#fed7aa;
+  --mono:'Roboto Mono','Courier New',monospace;--sans:'Montserrat','Segoe UI',Arial,sans-serif;--display:'Montserrat','Segoe UI',Arial,sans-serif;
+  --brand:#E53012;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;min-height:100vh}
+
+/* HEADER */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{font-family:var(--display);font-size:15px;font-weight:700;color:var(--text);letter-spacing:-0.3px}
+.header-sub{font-size:11px;color:var(--text3);font-family:var(--mono)}
+.header-right{display:flex;align-items:center;gap:8px}
+.last-updated{font-size:11px;color:var(--text3);font-family:var(--mono)}
+
+/* NAV TABS */
+.nav{display:flex;gap:2px;background:var(--bg3);padding:4px;border-radius:0;margin:0;position:sticky;top:57px;z-index:99;border-bottom:1px solid var(--border);padding:8px 24px;background:var(--bg2)}
+.nav-tab{padding:7px 16px;border-radius:7px;border:none;background:transparent;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:400;color:var(--text2);transition:all 0.15s}
+.nav-tab.active{background:var(--bg2);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.nav-tab:hover:not(.active){color:var(--text)}
+
+/* MAIN */
+.main{padding:20px 24px 40px}
+.view{display:none}.view.active{display:block}
+
+/* PHASE BLOCKS */
+.phase{margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg2)}
+.phase-header{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.phase-header:hover{background:var(--bg3)}
+.phase-badge{font-family:var(--mono);font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.phase-title{font-family:var(--display);font-size:13px;font-weight:600;flex:1}
+.phase-meta{font-size:11px;color:var(--text3)}
+.phase-chevron{font-size:10px;color:var(--text3);transition:transform 0.2s}
+.phase.collapsed .phase-chevron{transform:rotate(-90deg)}
+.phase.collapsed .phase-body{display:none}
+.phase-body{padding:0}
+
+/* TASK TABLE */
+.task-table{width:100%;border-collapse:collapse}
+.task-table th{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;padding:8px 12px;text-align:left;background:var(--bg3);border-bottom:1px solid var(--border)}
+.task-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.task-table tr:last-child td{border-bottom:none}
+.task-table tr:hover td{background:var(--bg3)}
+.task-name{font-size:12px;color:var(--text);line-height:1.4}
+.task-detail{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4}
+.ai-dot{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.ai-yes{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border)}
+.ai-no{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.skill-chip{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px;white-space:nowrap;margin:1px;cursor:pointer;transition:opacity 0.15s;font-family:var(--mono)}
+.skill-chip:hover{opacity:0.75}
+.skill-chips{display:flex;flex-wrap:wrap;gap:2px}
+
+/* skill colors */
+.sk-account{background:var(--blue,#eff6ff);background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border)}
+.sk-fitgap{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border)}
+.sk-mom{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-border)}
+.sk-email{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.sk-demo{background:var(--coral-bg);color:var(--coral);border:1px solid var(--coral-border)}
+.sk-proposal{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.sk-rfp{background:#fdf4ff;color:#7e22ce;border:1px solid #e9d5ff}
+.sk-rebuttal{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+.sk-competitor{background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd}
+.sk-positioning{background:#fefce8;color:#854d0e;border:1px solid #fef08a}
+.sk-discovery{background:#f7fee7;color:#3f6212;border:1px solid #d9f99d}
+.sk-followup{background:#fef9c3;color:#713f12;border:1px solid #fde68a}
+.sk-kb{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.sk-manual{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+
+/* STATUS BADGES */
+.status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.status-done{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.status-building{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.status-planned{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border)}
+.status-todo{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+
+/* PRIORITY */
+.priority{display:inline-flex;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.p1{background:#fee2e2;color:#991b1b}
+.p2{background:#fef3c7;color:#92400e}
+.p3{background:#e0f2fe;color:#075985}
+
+/* COMPLEXITY */
+.complexity{color:var(--amber);font-size:11px}
+
+/* SKILL MATRIX TABLE */
+.matrix-grid{width:100%}
+.matrix-table{width:100%;border-collapse:collapse;background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.matrix-table th{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;padding:9px 12px;text-align:left;background:var(--bg3);border-bottom:1px solid var(--border)}
+.matrix-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.matrix-table tr:last-child td{border-bottom:none}
+.matrix-table tr:hover td{background:var(--bg3)}
+.skill-card-name{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--text)}
+.skill-desc{font-size:11px;color:var(--text2);line-height:1.5;margin-top:2px}
+.skill-trigger{font-size:10px;color:var(--text3);line-height:1.4;margin-top:3px}
+.skill-trigger strong{color:var(--text2);font-weight:500}
+.skill-meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.skill-stages{display:flex;gap:3px;flex-wrap:wrap}
+.star{cursor:pointer;font-size:13px;color:var(--amber);transition:opacity 0.1s}
+.star:hover{opacity:0.7}
+.star.empty{color:var(--border2)}
+.stage-tag{font-size:10px;padding:1px 6px;border-radius:8px;font-weight:500}
+.st-pre{background:#f1f5f9;color:#475569}
+.st-f1,.st-f2{background:var(--accent-bg);color:var(--accent)}
+.st-f3{background:var(--purple-bg);color:var(--purple)}
+.st-f4{background:var(--teal-bg);color:var(--teal)}
+.st-f5{background:var(--amber-bg);color:var(--amber)}
+.st-post{background:var(--bg3);color:var(--text3)}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-label{font-size:11px;color:var(--text3);margin-right:4px}
+.filter-btn{padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);cursor:pointer;font-size:11px;color:var(--text2);font-family:var(--sans);transition:all 0.15s}
+.filter-btn.active{background:var(--text);color:var(--bg2);border-color:var(--text)}
+.filter-btn:hover:not(.active){border-color:var(--border2);color:var(--text)}
+
+/* HIGHLIGHT */
+.dimmed{opacity:0.2}
+.highlighted{}
+
+/* SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sum-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.sum-num{font-family:var(--display);font-size:28px;font-weight:700;color:var(--text);line-height:1}
+.sum-label{font-size:11px;color:var(--text3);margin-top:4px}
+.sum-sub{font-size:11px;color:var(--text2);margin-top:6px;font-weight:700}
+
+/* KB SECTION */
+.kb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
+.kb-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.kb-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px}
+.kb-used{font-size:11px;color:var(--text3);margin-bottom:6px}
+.kb-maintain{font-size:10px;color:var(--text3);font-family:var(--mono)}
+
+.section-title{font-family:var(--display);font-size:14px;font-weight:600;color:var(--text);margin:20px 0 10px}
+.section-sub{font-size:12px;color:var(--text3);margin-top:-6px;margin-bottom:12px}
+
+/* highlight active skill */
+.skill-row-highlight td{background:var(--accent-bg)!important}
+
+.empty-state{text-align:center;padding:40px;color:var(--text3);font-size:12px}
+
+/* scroll */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div id="gate" style="position:fixed;inset:0;background:#f5f4f0;display:flex;align-items:center;justify-content:center;z-index:9999">
+  <div style="background:#fff;border:0.5px solid #dddbd4;border-radius:12px;padding:32px 36px;width:320px;text-align:center">
+    <div style="font-family:'Montserrat',sans-serif;font-size:13px;color:#9a9890;margin-bottom:24px">Nội bộ — yêu cầu mật khẩu</div>
+    <input id="pw-input" type="password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter')checkPw()"
+      style="width:100%;padding:9px 12px;border:1px solid #dddbd4;border-radius:8px;font-size:13px;font-family:'Montserrat',sans-serif;outline:none;margin-bottom:8px;box-sizing:border-box">
+    <div id="pw-err" style="font-size:11px;color:#E53012;min-height:16px;margin-bottom:8px;font-family:'Montserrat',sans-serif"></div>
+    <button onclick="checkPw()"
+      style="width:100%;padding:9px;background:#E53012;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;font-family:'Montserrat',sans-serif;cursor:pointer">
+      Đăng nhập
+    </button>
+  </div>
+</div>
+
+<div id="app-content">
+<div class="header">
+  <div class="header-left">
+    <div class="logo"><span style="color:var(--brand)">DMSpro</span> · SMK Flow</div>
+    <div class="header-sub">Sales & Marketing · AI Skill Pipeline</div>
+  </div>
+  <div class="header-right">
+    <span class="last-updated" id="lastUpdated">—</span>
+    <button onclick="exportSnapshot()" style="font-size:11px;padding:5px 12px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-family:var(--sans);cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='var(--bg2)'">⬇ Export snapshot</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-tab active" onclick="showView('flow')">Quy trình & Tasks</button>
+  <button class="nav-tab" onclick="showView('skills')">Skill Matrix</button>
+  <button class="nav-tab" onclick="showView('kb')">Knowledge Base</button>
+</div>
+
+<div class="main">
+
+<!-- VIEW: FLOW -->
+<div class="view active" id="view-flow">
+  <div class="filter-bar">
+    <span class="filter-label">Lọc theo skill:</span>
+    <button class="filter-btn active" onclick="filterSkill('all',this)">Tất cả</button>
+    <button class="filter-btn" onclick="filterSkill('account-research',this)">account-research</button>
+    <button class="filter-btn" onclick="filterSkill('rfp-analyzer',this)">rfp-analyzer</button>
+    <button class="filter-btn" onclick="filterSkill('discovery-questions',this)">discovery-questions</button>
+    <button class="filter-btn" onclick="filterSkill('mom-writer',this)">mom-writer</button>
+    <button class="filter-btn" onclick="filterSkill('fit-gap-analyst',this)">fit-gap-analyst</button>
+    <button class="filter-btn" onclick="filterSkill('demo-script',this)">demo-script</button>
+    <button class="filter-btn" onclick="filterSkill('rebuttal-builder',this)">rebuttal-builder</button>
+    <button class="filter-btn" onclick="filterSkill('followup-email',this)">followup-email</button>
+    <button class="filter-btn" onclick="filterSkill('proposal-agent',this)">proposal-agent</button>
+    <button class="filter-btn" onclick="filterSkill('competitor-research',this)">competitor-research</button>
+    <button class="filter-btn" onclick="filterSkill('competitive-positioning',this)">competitive-positioning</button>
+  </div>
+  <div id="phases-container"></div>
+</div>
+
+<!-- VIEW: SKILLS -->
+<div class="view" id="view-skills">
+  <div class="summary-grid" id="summary-cards"></div>
+  <div class="section-title">Skill Matrix</div>
+  <div class="filter-bar">
+    <span class="filter-label">Lọc:</span>
+    <button class="filter-btn active" onclick="filterMatrix('all',this)">Tất cả</button>
+    <button class="filter-btn" onclick="filterMatrix('done',this)">✅ Đã có</button>
+    <button class="filter-btn" onclick="filterMatrix('building',this)">🔨 Đang build</button>
+    <button class="filter-btn" onclick="filterMatrix('planned',this)">📋 Planned</button>
+    <button class="filter-btn" onclick="filterMatrix('todo',this)">⬜ Chưa bắt đầu</button>
+    <button class="filter-btn" onclick="filterMatrix('p1',this)">P1</button>
+    <button class="filter-btn" onclick="filterMatrix('p2',this)">P2</button>
+    <button class="filter-btn" onclick="filterMatrix('p3',this)">P3</button>
+  </div>
+  <div class="matrix-grid" id="matrix-container"></div>
+</div>
+
+<!-- VIEW: KB -->
+<div class="view" id="view-kb">
+  <div class="section-title">Knowledge Base Assets</div>
+  <div class="section-sub">Không phải skill — là tài liệu cần maintain để các skill hoạt động đúng</div>
+  <div class="kb-grid" id="kb-container"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER — chỉnh sửa phần này khi cần update nội dung
+// ============================================================
+const DATA = {
+  phases: [
+    {
+      id: "phase0",
+      title: "Phase 0 — Lead Tiếp Nhận & RFP Screening",
+      badge: "Pre-SQL",
+      badgeColor: "#f1f5f9",
+      badgeText: "#475569",
+      meta: "Tiền điều kiện vào pipeline",
+      tasks: [
+        {
+          name: "Account Research",
+          detail: "Nghiên cứu công ty: ngành, quy mô kênh, IT hiện tại, pain tiềm năng → Đề xuất sản phẩm DMSpro phù hợp (OMS/SFA/BonBonShop/L1,L2)",
+          ai: true,
+          skills: ["account-research"]
+        },
+        {
+          name: "RFP Screening (nếu có)",
+          detail: "Extract requirement list từ RFP + đánh giá go/no-go sơ bộ → Output feed thẳng vào fit-gap-analyst ở F3",
+          ai: true,
+          skills: ["rfp-analyzer"]
+        },
+        {
+          name: "BANT/MEDDIC Scoring nội bộ",
+          detail: "Deal <2 tỷ: BANT (≥3/4, bắt buộc A) | Deal >2 tỷ: MEDDIC (≥4/6, bắt buộc E+IP)",
+          ai: false,
+          skills: ["manual"]
+        },
+        {
+          name: "Phân loại Band A/B/C",
+          detail: "A: assign Presale ngay | B: nurture | C: park",
+          ai: false,
+          skills: ["manual"]
+        }
+      ]
+    },
+    {
+      id: "phase1",
+      title: "F1 — 1st Meeting",
+      badge: "Intro & Qualify",
+      badgeColor: "#eff6ff",
+      badgeText: "#1d4ed8",
+      meta: "≤15 ngày | ≤45 ngày (deal >2 tỷ) · Probability 10%",
+      tasks: [
+        {
+          name: "Soạn câu hỏi discovery theo vai trò KH",
+          detail: "Tập trung qualify: xác nhận Authority, sơ bộ Need & Timing. Câu hỏi khác nhau cho IT / Business / C-level",
+          ai: true,
+          skills: ["discovery-questions"]
+        },
+        {
+          name: "Pain framing từ Account Research",
+          detail: "Dùng lại output Phase 0, không research lại. Mở meeting bằng KPI-driven pain",
+          ai: true,
+          skills: ["account-research"]
+        },
+        {
+          name: "Xác nhận Authority, đặt lịch F2",
+          detail: "Ai đang ngồi trong phòng? Có phải Economic Buyer không?",
+          ai: false,
+          skills: ["manual"]
+        },
+        {
+          name: "Viết MoM F1",
+          detail: "Output: recap + action items. Ở F1 chưa có requirement — chỉ có thông tin qualify",
+          ai: true,
+          skills: ["mom-writer"]
+        },
+        {
+          name: "Email follow-up sau F1",
+          detail: "Recap điểm chính + confirm next step + CTA đặt F2",
+          ai: true,
+          skills: ["followup-email"]
+        }
+      ]
+    },
+    {
+      id: "phase2",
+      title: "F2 — Discovery",
+      badge: "Issue & Requirement",
+      badgeColor: "#eff6ff",
+      badgeText: "#1d4ed8",
+      meta: "≤30 ngày | ≤45 ngày (deal >2 tỷ) · Probability 20%",
+      tasks: [
+        {
+          name: "Soạn câu hỏi MEDDIC sâu",
+          detail: "Ở F2 tập trung Metrics/Pain/Champion — khác F1 là qualify vai trò. Đào sâu: mất bao nhiêu tiền nếu không làm?",
+          ai: true,
+          skills: ["discovery-questions"]
+        },
+        {
+          name: "Khai thác Decision Criteria & Process",
+          detail: "Khách chấm điểm vendor theo gì? Bước phê duyệt nội bộ mất bao lâu?",
+          ai: false,
+          skills: ["manual"]
+        },
+        {
+          name: "Xác định / nuôi Champion nội bộ",
+          detail: "Ai đang push dự án? Họ có tiếng nói với Economic Buyer không?",
+          ai: false,
+          skills: ["manual"]
+        },
+        {
+          name: "Viết MoM F2 + Requirement list",
+          detail: "Ở F2 MoM có thêm section requirement thô — khác F1 chỉ có recap qualify",
+          ai: true,
+          skills: ["mom-writer"]
+        },
+        {
+          name: "Email follow-up F2",
+          detail: "Ở F2 kèm thêm confirm requirement đã capture — khác F1 chỉ recap meeting",
+          ai: true,
+          skills: ["followup-email"]
+        },
+        {
+          name: "Go/No-go: E + IP đủ chưa?",
+          detail: "Chưa đủ → escalate manager, cân nhắc On Hold",
+          ai: false,
+          skills: ["manual"]
+        }
+      ]
+    },
+    {
+      id: "phase3",
+      title: "F3 — Solution Design & Demo",
+      badge: "Technical Win",
+      badgeColor: "#f5f3ff",
+      badgeText: "#6d28d9",
+      meta: "≤45 ngày | ≤60 ngày (deal >2 tỷ) · Probability 40%",
+      tasks: [
+        {
+          name: "Fit/Gap Analysis",
+          detail: "Input từ requirement F2 hoặc RFP (Phase 0) — giải quyết giống nhau, nguồn input khác. Phân loại: FIT / PARTIAL / GAP / CUSTOM",
+          ai: true,
+          skills: ["fit-gap-analyst"]
+        },
+        {
+          name: "Narrative 3 tầng + Demo Script",
+          detail: "Pain framing (KPI-driven) → Solution story (use case ROI cụ thể) → Future state. Demo theo business scenario, không demo feature rời",
+          ai: true,
+          skills: ["demo-script"]
+        },
+        {
+          name: "Rebuttal chuẩn bị theo ngành",
+          detail: "Ở F3 chuẩn bị theo ngành (FMCG/Pharma/Beverage) — khác F5 là cụ thể theo đối thủ đang cạnh tranh trong deal",
+          ai: true,
+          skills: ["rebuttal-builder"]
+        },
+        {
+          name: "Research đối thủ xuất hiện trong deal",
+          detail: "Profile tổng quan: tính năng, điểm mạnh/yếu, định vị giá, khách hàng tiêu biểu",
+          ai: true,
+          skills: ["competitor-research"]
+        },
+        {
+          name: "Mail nhờ R&D giữ QAS",
+          detail: "Không deploy trong giờ demo, config SFA/OMS trước buổi",
+          ai: true,
+          skills: ["demo-request-email"]
+        },
+        {
+          name: "Viết MoM F3 + Open items",
+          detail: "Ở F3 MoM có thêm Fit/Gap summary và open items cần KH confirm — khác F1/F2",
+          ai: true,
+          skills: ["mom-writer"]
+        },
+        {
+          name: "Email follow-up F3",
+          detail: "Ở F3 kèm thêm recap demo + open items pending — khác F1/F2",
+          ai: true,
+          skills: ["followup-email"]
+        }
+      ]
+    },
+    {
+      id: "phase4",
+      title: "F4 — Proposal",
+      badge: "Submit & Present",
+      badgeColor: "#f0fdfa",
+      badgeText: "#0f766e",
+      meta: "≤30 ngày · Probability 60%",
+      tasks: [
+        {
+          name: "Tổng hợp input → Đề xuất giải pháp",
+          detail: "Autonomous: nhận MoM + MEDDIC + Fit/Gap + Feature List → tự tổng hợp phần tính năng phần mềm + kiến trúc hệ thống phù hợp KH",
+          ai: true,
+          skills: ["proposal-agent"]
+        },
+        {
+          name: "Viết phần Hiểu biết về KH + ROI",
+          detail: "Dùng Account Research + MoM F1-F3 + Identify Pain từ MEDDIC → justify budget cho CFO/CEO",
+          ai: true,
+          skills: ["proposal-agent"]
+        },
+        {
+          name: "Ref customer cùng ngành",
+          detail: "Gọi từ KB: Năng lực & Reference — proposal-agent format lại theo context deal",
+          ai: true,
+          skills: ["proposal-agent", "kb-reference"]
+        },
+        {
+          name: "Estimate effort + Pricing",
+          detail: "Manual — AM + Presale sign-off. Manager sign-off với deal >2 tỷ",
+          ai: false,
+          skills: ["manual"]
+        },
+        {
+          name: "Present trực tiếp với Economic Buyer",
+          detail: "Không gửi PDF rồi chờ — phải present. Champion coaching trước buổi nếu cần",
+          ai: false,
+          skills: ["manual"]
+        },
+        {
+          name: "Email follow-up sau present",
+          detail: "Ở F4 kèm thêm recap proposal + next step negotiation — khác F1/F2/F3",
+          ai: true,
+          skills: ["followup-email"]
+        }
+      ]
+    },
+    {
+      id: "phase5",
+      title: "F5 — Negotiation",
+      badge: "Final Talk",
+      badgeColor: "#fffbeb",
+      badgeText: "#92400e",
+      meta: "≤30 ngày · Probability 80%",
+      tasks: [
+        {
+          name: "Objection handling per stakeholder",
+          detail: "Ở F5 cụ thể theo đối thủ đang cạnh tranh — khác F3 là chuẩn bị theo ngành chung",
+          ai: true,
+          skills: ["rebuttal-builder"]
+        },
+        {
+          name: "Định vị DMSpro vs đối thủ trong deal",
+          detail: "Combine: competitor profile + pain KH + Decision Criteria → điểm nên nhấn, điểm cần né, câu reframe",
+          ai: true,
+          skills: ["competitive-positioning"]
+        },
+        {
+          name: "Hồ sơ năng lực cho thầu (nếu có)",
+          detail: "Gọi từ KB, proposal-agent format theo yêu cầu RFP",
+          ai: true,
+          skills: ["proposal-agent", "kb-reference"]
+        },
+        {
+          name: "Champion coaching",
+          detail: "Brief Champion để present nội bộ thay cho Sales",
+          ai: false,
+          skills: ["manual"]
+        },
+        {
+          name: "Chiến lược giá + Contract",
+          detail: "Cạnh tranh vs value-based theo Decision Criteria. NDA → MOU → Contract",
+          ai: false,
+          skills: ["manual"]
+        }
+      ]
+    },
+    {
+      id: "handover",
+      title: "Post-Win — Handover",
+      badge: "Sales → Delivery",
+      badgeColor: "#f8fafc",
+      badgeText: "#64748b",
+      meta: "Bàn giao sang PS",
+      tasks: [
+        {
+          name: "Tổng hợp Handover Document",
+          detail: "mom-writer format toàn bộ MoM. fit-gap-analyst đính kèm làm technical brief cho PS/Consultant",
+          ai: true,
+          skills: ["mom-writer", "fit-gap-analyst"]
+        },
+        {
+          name: "Kick-off nội bộ + Biên bản bàn giao",
+          detail: "Transfer context: MEDDIC + MoM + Proposal + Fit/Gap + Contract",
+          ai: false,
+          skills: ["manual"]
+        }
+      ]
+    }
+  ],
+
+  skills: [
+    {
+      id: "account-research",
+      name: "account-research",
+      status: "done",
+      priority: "p1",
+      complexity: 2,
+      defaultOn: false,
+      stages: ["Pre-SQL","F1"],
+      desc: "Nghiên cứu doanh nghiệp: ngành, quy mô kênh, IT hiện tại, pain point → Đề xuất sản phẩm DMSpro phù hợp (OMS/SFA/BonBonShop/L1,L2) để có chiến lược chào mời ban đầu.",
+      trigger: "\"research [công ty]\", \"tìm hiểu khách hàng\", \"chuẩn bị meeting với [KH]\""
+    },
+    {
+      id: "fit-gap-analyst",
+      name: "fit-gap-analyst",
+      status: "done",
+      priority: "p1",
+      complexity: 2,
+      defaultOn: false,
+      stages: ["F3","F4"],
+      desc: "Đối chiếu requirement KH với tính năng OMS/SFA DMSpro. Phân loại FIT / PARTIAL / GAP / CUSTOM. Dùng file feature list chuẩn — không đánh giá theo kiến thức chung.",
+      trigger: "\"fit gap\", \"đánh giá requirement\", \"khả năng đáp ứng\", paste requirement list / RFP"
+    },
+    {
+      id: "mom-writer",
+      name: "mom-writer",
+      status: "done",
+      priority: "p1",
+      complexity: 1,
+      defaultOn: true,
+      stages: ["F1","F2","F3","Post-Win"],
+      desc: "Chuyển ghi chú thô thành MoM .docx chuyên nghiệp. Tự nhận diện loại meeting để chọn format: MoM gửi KH, ghi chú nội bộ, hoặc cả hai. Output khác nhau ở mỗi stage.",
+      trigger: "\"viết MoM\", \"biên bản họp\", paste ghi chú hoặc transcript"
+    },
+    {
+      id: "demo-request-email",
+      name: "demo-request-email",
+      status: "done",
+      priority: "p2",
+      complexity: 1,
+      defaultOn: false,
+      stages: ["F3"],
+      desc: "Soạn email nội bộ nhờ R&D giữ QAS ổn định, không deploy trước demo, config SFA/OMS. Subject line chuẩn, tách yêu cầu theo từng người nhận.",
+      trigger: "\"mail nhờ R&D\", \"nhờ giữ QAS\", \"demo khách hàng [ngày]\""
+    },
+    {
+      id: "rfp-analyzer",
+      name: "rfp-analyzer",
+      status: "todo",
+      priority: "p2",
+      complexity: 2,
+      defaultOn: false,
+      stages: ["Pre-SQL","F3"],
+      desc: "Pre-processor cho RFP: extract requirement list (feed vào fit-gap-analyst) + đánh giá go/no-go sơ bộ dựa trên điều kiện thầu, năng lực yêu cầu, timeline.",
+      trigger: "\"phân tích RFP\", \"đọc hồ sơ thầu\", upload file RFP"
+    },
+    {
+      id: "discovery-questions",
+      name: "discovery-questions",
+      status: "todo",
+      priority: "p1",
+      complexity: 1,
+      defaultOn: false,
+      stages: ["F1","F2"],
+      desc: "Sinh bộ câu hỏi theo vai trò (IT/Business/C-level) và stage. F1: qualify BANT. F2: đào sâu MEDDIC — Metrics, Pain, Champion. Kèm follow-up và cạm bẫy thường gặp.",
+      trigger: "\"câu hỏi meeting\", \"chuẩn bị F1/F2\", \"meeting với [vai trò] của [KH]\""
+    },
+    {
+      id: "followup-email",
+      name: "followup-email",
+      status: "todo",
+      priority: "p1",
+      complexity: 1,
+      defaultOn: true,
+      stages: ["F1","F2","F3","F4"],
+      desc: "Email follow-up sau mỗi meeting. Tự nhận diện stage để điều chỉnh nội dung: F1 recap+CTA, F2 confirm requirement, F3 open items, F4 next step negotiation.",
+      trigger: "\"email follow-up\", \"follow up [KH]\", \"email sau meeting\""
+    },
+    {
+      id: "demo-script",
+      name: "demo-script",
+      status: "building",
+      priority: "p1",
+      complexity: 2,
+      defaultOn: false,
+      stages: ["F3"],
+      desc: "Kịch bản demo theo business scenario: Pain framing → Solution story (ROI cụ thể) → Future state. Kèm câu bridge gắn mỗi màn hình với pain KH đã khai thác từ F2.",
+      trigger: "\"kịch bản demo\", \"chuẩn bị demo [KH]\", \"demo script\", cung cấp pain list từ F2"
+    },
+    {
+      id: "rebuttal-builder",
+      name: "rebuttal-builder",
+      status: "todo",
+      priority: "p2",
+      complexity: 2,
+      defaultOn: false,
+      stages: ["F3","F5"],
+      desc: "Objection handling theo ngành (F3) và theo đối thủ cụ thể (F5). Mỗi rebuttal: thừa nhận concern → reframe ROI/risk → dẫn chứng reference customer.",
+      trigger: "\"xử lý objection\", \"KH nói giá cao\", \"KH so sánh với [X]\", \"chuẩn bị rebuttal\""
+    },
+    {
+      id: "competitor-research",
+      name: "competitor-research",
+      status: "todo",
+      priority: "p2",
+      complexity: 2,
+      defaultOn: false,
+      stages: ["F3"],
+      desc: "Profile đối thủ: tính năng, điểm mạnh/yếu, định vị giá, khách hàng tiêu biểu, chiến lược bán. Output dạng competitive profile tái sử dụng được.",
+      trigger: "\"research [đối thủ]\", \"MobiWork có gì\", \"đối thủ trong deal [KH]\""
+    },
+    {
+      id: "competitive-positioning",
+      name: "competitive-positioning",
+      status: "todo",
+      priority: "p3",
+      complexity: 3,
+      defaultOn: false,
+      stages: ["F5"],
+      desc: "Định vị DMSpro trong 1 deal cụ thể khi biết đối thủ. Combine: competitor profile + pain KH + Decision Criteria → điểm nên nhấn, điểm cần né, câu reframe.",
+      trigger: "\"DMSpro vs [X] trong deal này\", \"KH đang cân nhắc [đối thủ]\", \"làm sao thắng [X]\""
+    },
+    {
+      id: "proposal-agent",
+      name: "proposal-agent",
+      status: "planned",
+      priority: "p3",
+      complexity: 4,
+      defaultOn: false,
+      stages: ["F4","F5"],
+      desc: "Autonomous: nhận MoM+MEDDIC+Fit/Gap+Feature List → tự tổng hợp đề xuất giải pháp (tính năng phần mềm + kiến trúc hệ thống) + section ROI/Metrics. Phần timeline/chi phí Tài input thủ công.",
+      trigger: "\"viết proposal\", \"đề xuất giải pháp cho [KH]\", cung cấp đủ MoM+MEDDIC+Fit/Gap"
+    }
+  ],
+
+  kb: [
+    {
+      name: "Feature List OMS/SFA",
+      usedBy: "fit-gap-analyst, proposal-agent",
+      maintain: "Mỗi release mới"
+    },
+    {
+      name: "Năng lực & Reference Customer",
+      usedBy: "proposal-agent, rfp-analyzer",
+      maintain: "Mỗi khi win deal mới"
+    },
+    {
+      name: "Objection Library theo ngành",
+      usedBy: "rebuttal-builder",
+      maintain: "Mỗi khi gặp case mới"
+    },
+    {
+      name: "Competitor Profile",
+      usedBy: "competitor-research, competitive-positioning",
+      maintain: "Theo quý"
+    },
+    {
+      name: "Pricing & Packaging",
+      usedBy: "proposal-agent (tham chiếu)",
+      maintain: "Khi có thay đổi thương mại"
+    }
+  ]
+};
+
+// ============================================================
+// STORAGE
+// ============================================================
+async function saveData() {
+  try {
+    await window.storage.set('smk-flow-data', JSON.stringify({
+      skills: DATA.skills,
+      lastUpdated: new Date().toISOString()
+    }));
+  } catch(e) { console.log('Storage save failed', e); }
+}
+
+async function loadData() {
+  try {
+    const result = await window.storage.get('smk-flow-data');
+    if (result && result.value) {
+      const saved = JSON.parse(result.value);
+      if (saved.skills) {
+        saved.skills.forEach(savedSkill => {
+          const local = DATA.skills.find(s => s.id === savedSkill.id);
+          if (local) {
+            local.status = savedSkill.status;
+            local.priority = savedSkill.priority;
+            if (savedSkill.complexity !== undefined) local.complexity = savedSkill.complexity;
+          }
+        });
+      }
+      if (saved.lastUpdated) {
+        const d = new Date(saved.lastUpdated);
+        document.getElementById('lastUpdated').textContent = 'Cập nhật: ' + d.toLocaleDateString('vi-VN');
+      }
+    }
+  } catch(e) { console.log('No saved data'); }
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+const SKILL_COLOR = {
+  'account-research':'sk-account','fit-gap-analyst':'sk-fitgap','mom-writer':'sk-mom',
+  'demo-request-email':'sk-email','demo-script':'sk-demo','proposal-agent':'sk-proposal',
+  'rfp-analyzer':'sk-rfp','rebuttal-builder':'sk-rebuttal','competitor-research':'sk-competitor',
+  'competitive-positioning':'sk-positioning','discovery-questions':'sk-discovery',
+  'followup-email':'sk-followup','kb-reference':'sk-kb','manual':'sk-manual'
+};
+
+const STATUS_MAP = {
+  done: {label:'✅ Đã có', cls:'status-done'},
+  building: {label:'🔨 Đang build', cls:'status-building'},
+  planned: {label:'📋 Planned', cls:'status-plan'},
+  todo: {label:'⬜ Chưa bắt đầu', cls:'status-todo'}
+};
+
+const PRIORITY_MAP = {p1:'P1',p2:'P2',p3:'P3'};
+const STAGE_CLS = {'Pre-SQL':'st-pre','F1':'st-f1','F2':'st-f2','F3':'st-f3','F4':'st-f4','F5':'st-f5','Post-Win':'st-post'};
+
+function renderPhases() {
+  const container = document.getElementById('phases-container');
+  container.innerHTML = DATA.phases.map(phase => `
+    <div class="phase" id="${phase.id}">
+      <div class="phase-header" onclick="togglePhase('${phase.id}')">
+        <span class="phase-badge" style="background:${phase.badgeColor};color:${phase.badgeText}">${phase.badge}</span>
+        <span class="phase-title">${phase.title}</span>
+        <span class="phase-meta">${phase.meta}</span>
+        <span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <table class="task-table">
+          <thead>
+            <tr>
+              <th style="width:28%">Task</th>
+              <th>Giải quyết gì / Ghi chú</th>
+              <th style="width:50px">AI</th>
+              <th style="width:200px">Skill</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${phase.tasks.map((t,i) => `
+              <tr class="task-row" data-skills="${t.skills.join(',')}" id="${phase.id}-row-${i}">
+                <td><span class="task-name">${t.name}</span></td>
+                <td><span class="task-detail">${t.detail}</span></td>
+                <td><span class="ai-dot ${t.ai?'ai-yes':'ai-no'}">${t.ai?'✦ AI':'—'}</span></td>
+                <td>
+                  <div class="skill-chips">
+                    ${t.skills.map(s => `<span class="skill-chip ${SKILL_COLOR[s]||'sk-manual'}" onclick="filterSkill('${s}',null)">${s}</span>`).join('')}
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `).join('');
+}
+
+let matrixSort = { col: null, dir: 1 };
+
+function sortMatrix(col) {
+  if (matrixSort.col === col) matrixSort.dir *= -1;
+  else { matrixSort.col = col; matrixSort.dir = 1; }
+  const order = { done:0, building:1, planned:2, todo:3 };
+  const pOrder = { p1:0, p2:1, p3:2 };
+  DATA.skills.sort((a,b) => {
+    let av, bv;
+    if (col==='complexity') { av=a.complexity; bv=b.complexity; }
+    else if (col==='priority') { av=pOrder[a.priority]; bv=pOrder[b.priority]; }
+    else if (col==='status') { av=order[a.status]; bv=order[b.status]; }
+    return (av-bv)*matrixSort.dir;
+  });
+  renderMatrix();
+}
+
+function sortIcon(col) {
+  if (matrixSort.col !== col) return '<span style="opacity:0.3;margin-left:4px">↕</span>';
+  return matrixSort.dir===1 ? '<span style="margin-left:4px">↑</span>' : '<span style="margin-left:4px">↓</span>';
+}
+
+function renderMatrix() {
+  const container = document.getElementById('matrix-container');
+  const thStyle = 'cursor:pointer;user-select:none;white-space:nowrap';
+  container.innerHTML = `
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="width:180px">Skill</th>
+          <th style="width:120px">Stage</th>
+          <th>Mô tả & Trigger</th>
+          <th style="width:100px;${thStyle}" onclick="sortMatrix('complexity')">Độ phức tạp${sortIcon('complexity')}</th>
+          <th style="width:100px;${thStyle}" onclick="sortMatrix('priority')">Độ ưu tiên${sortIcon('priority')}</th>
+          <th style="width:150px;${thStyle}" onclick="sortMatrix('status')">Trạng thái${sortIcon('status')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${DATA.skills.map(skill => `
+          <tr data-status="${skill.status}" data-priority="${skill.priority}" id="card-${skill.id}">
+            <td><span class="skill-card-name">${skill.name}</span></td>
+            <td>
+              <div class="skill-stages">
+                ${skill.stages.map(s=>`<span class="stage-tag ${STAGE_CLS[s]||'st-pre'}">${s}</span>`).join('')}
+              </div>
+            </td>
+            <td>
+              <div class="skill-desc">${skill.desc}</div>
+              <div class="skill-trigger"><strong>Trigger:</strong> ${skill.trigger}</div>
+            </td>
+            <td>
+              <div style="display:flex;gap:2px" id="stars-${skill.id}">
+                ${[1,2,3,4].map(i=>`<span class="star${i>skill.complexity?' empty':''}" onclick="updateComplexity('${skill.id}',${i})">★</span>`).join('')}
+              </div>
+            </td>
+            <td>
+              <select onchange="updateSkillPriority('${skill.id}',this.value)" style="font-size:11px;padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--sans);cursor:pointer;width:100%">
+                <option value="p1" ${skill.priority==='p1'?'selected':''}>P1</option>
+                <option value="p2" ${skill.priority==='p2'?'selected':''}>P2</option>
+                <option value="p3" ${skill.priority==='p3'?'selected':''}>P3</option>
+              </select>
+            </td>
+            <td>
+              <select onchange="updateSkillStatus('${skill.id}',this.value)" style="font-size:11px;padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--sans);cursor:pointer;width:100%">
+                <option value="done" ${skill.status==='done'?'selected':''}>✅ Đã có</option>
+                <option value="building" ${skill.status==='building'?'selected':''}>🔨 Đang build</option>
+                <option value="planned" ${skill.status==='planned'?'selected':''}>📋 Planned</option>
+                <option value="todo" ${skill.status==='todo'?'selected':''}>⬜ Chưa bắt đầu</option>
+              </select>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  renderSummary();
+}
+
+function renderSummary() {
+  const done = DATA.skills.filter(s=>s.status==='done').length;
+  const building = DATA.skills.filter(s=>s.status==='building').length;
+  const total = DATA.skills.length;
+  const p1Done = DATA.skills.filter(s=>s.priority==='p1'&&s.status==='done').length;
+  const p1Total = DATA.skills.filter(s=>s.priority==='p1').length;
+  document.getElementById('summary-cards').innerHTML = `
+    <div class="sum-card">
+      <div class="sum-num">${done}/${total}</div>
+      <div class="sum-label">Skills hoàn thành</div>
+      <div class="sum-sub" style="color:var(--green)">${Math.round(done/total*100)}% done</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-num">${building}</div>
+      <div class="sum-label">Đang build</div>
+      <div class="sum-sub" style="color:var(--amber)">In progress</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-num">${p1Done}/${p1Total}</div>
+      <div class="sum-label">P1 hoàn thành</div>
+      <div class="sum-sub" style="color:var(--accent)">Priority cao nhất</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-num">~50h</div>
+      <div class="sum-label">Giờ tiết kiệm/tháng</div>
+      <div class="sum-sub" style="color:var(--text3)">~120h khi full deploy</div>
+    </div>
+  `;
+}
+
+function renderKB() {
+  document.getElementById('kb-container').innerHTML = DATA.kb.map(kb => `
+    <div class="kb-card">
+      <div class="kb-name">${kb.name}</div>
+      <div class="kb-used">Dùng bởi: <span style="color:var(--text2)">${kb.usedBy}</span></div>
+      <div class="kb-maintain">Maintain: ${kb.maintain}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function togglePhase(id) {
+  document.getElementById(id).classList.toggle('collapsed');
+}
+
+let activeSkillFilter = 'all';
+function filterSkill(skill, btn) {
+  activeSkillFilter = skill;
+  document.querySelectorAll('.filter-bar .filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else {
+    document.querySelectorAll('.filter-bar .filter-btn').forEach(b=>{
+      if(b.textContent.trim()===skill) b.classList.add('active');
+    });
+    showView('flow');
+  }
+  const rows = document.querySelectorAll('.task-row');
+  if(skill==='all') {
+    rows.forEach(r=>{r.classList.remove('dimmed');});
+    return;
+  }
+  rows.forEach(r=>{
+    const skills = r.dataset.skills.split(',');
+    if(skills.includes(skill)) r.classList.remove('dimmed');
+    else r.classList.add('dimmed');
+  });
+}
+
+function filterMatrix(filter, btn) {
+  document.querySelectorAll('#view-skills .filter-bar .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.matrix-table tbody tr').forEach(row=>{
+    if(filter==='all') { row.style.display=''; return; }
+    const match = row.dataset.status===filter || row.dataset.priority===filter;
+    row.style.display = match ? '' : 'none';
+  });
+}
+
+async function updateSkillPriority(skillId, val) {
+  const skill = DATA.skills.find(s=>s.id===skillId);
+  if(!skill) return;
+  skill.priority = val;
+  const row = document.getElementById('card-'+skillId);
+  if(row) row.dataset.priority = val;
+  renderSummary();
+  await saveData();
+}
+
+async function updateComplexity(skillId, val) {
+  const skill = DATA.skills.find(s=>s.id===skillId);
+  if(!skill) return;
+  skill.complexity = val;
+  const stars = document.getElementById('stars-'+skillId);
+  if(stars) {
+    stars.innerHTML = [1,2,3,4].map(i=>`<span class="star${i>val?' empty':''}" onclick="updateComplexity('${skillId}',${i})">★</span>`).join('');
+  }
+  await saveData();
+}
+
+async function updateSkillStatus(skillId, newStatus) {
+  const skill = DATA.skills.find(s=>s.id===skillId);
+  if(skill) {
+    skill.status = newStatus;
+    const card = document.getElementById('card-'+skillId);
+    if(card) {
+      card.dataset.status = newStatus;
+      const badge = card.querySelector('.status');
+      if(badge) { badge.className='status '+STATUS_MAP[newStatus].cls; badge.textContent=STATUS_MAP[newStatus].label; }
+    }
+    renderSummary();
+    await saveData();
+    document.getElementById('lastUpdated').textContent = 'Cập nhật: '+new Date().toLocaleDateString('vi-VN');
+  }
+}
+
+// ============================================================
+// EXPORT SNAPSHOT
+// ============================================================
+function exportSnapshot() {
+  // Bake current DATA state into a standalone HTML with data hardcoded
+  const snapshot = document.documentElement.outerHTML
+    .replace(
+      /const DATA = \{[\s\S]*?\n  \};/,
+      'const DATA = ' + JSON.stringify(DATA, null, 2) + ';'
+    )
+    // Remove storage calls — snapshot is static
+    .replace(/await saveData\(\);?/g, '')
+    .replace(/await loadData\(\);?/g, '')
+    .replace(/async function saveData[\s\S]*?\n\}/,'function saveData(){}')
+    .replace(/async function loadData[\s\S]*?\n\}/,'function loadData(){}');
+
+  const date = new Date().toLocaleDateString('vi-VN').replace(/\//g,'-');
+  const blob = new Blob([snapshot], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `SMK-Flow-Snapshot-${date}.html`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function init() {
+  await loadData();
+  renderPhases();
+  renderMatrix();
+  renderKB();
+}
+
+const PW_HASH = "DMSpro2026";
+
+function checkPw() {
+  const val = document.getElementById('pw-input').value;
+  const err = document.getElementById('pw-err');
+  if (val === PW_HASH) {
+    sessionStorage.setItem('smk-auth','1');
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app-content').style.display = 'block';
+    init();
+  } else {
+    err.textContent = 'Mật khẩu không đúng';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+if (sessionStorage.getItem('smk-auth') === '1') {
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('app-content').style.display = 'block';
+  init();
+} else {
+  document.getElementById('app-content').style.display = 'none';
+  setTimeout(() => document.getElementById('pw-input').focus(), 100);
+}
+</script>
+</body>
+</html>
